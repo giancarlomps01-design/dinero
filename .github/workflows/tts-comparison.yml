@@ -1,0 +1,75 @@
+name: OniBlends TTS comparison
+
+on:
+  push:
+    paths:
+      - ".github/workflows/tts-comparison.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare-voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: "pip"
+
+      - name: Install audio tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          python -m pip install --upgrade pip
+          python -m pip install piper-tts
+
+      - name: Generate Piper Spanish sample
+        run: |
+          mkdir -p output
+          curl -L --fail --retry 3 -o voice.onnx "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/ald/medium/es_MX-ald-medium.onnx"
+          curl -L --fail --retry 3 -o voice.onnx.json "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/ald/medium/es_MX-ald-medium.onnx.json"
+          printf '%s' "Hay secretos en los videojuegos que no aparecen en el mapa. No te los marca una misión. Los encontrás porque algo no encaja: una puerta, un sonido, una pared demasiado sospechosa. Y cuando descubrís qué escondía, sentís que el juego te confió algo. ¿Cuál fue el secreto que más te sorprendió?" | piper --model voice.onnx --output_file output/piper_es_MX_ald.wav
+
+      - name: Install MeloTTS
+        run: |
+          git clone --depth 1 https://github.com/myshell-ai/MeloTTS.git /tmp/MeloTTS
+          python -m pip install -e /tmp/MeloTTS
+          python -m unidic download
+
+      - name: Generate MeloTTS Spanish sample
+        run: |
+          python - <<'PY'
+          from melo.api import TTS
+          text = "Hay secretos en los videojuegos que no aparecen en el mapa. No te los marca una misión. Los encontrás porque algo no encaja: una puerta, un sonido, una pared demasiado sospechosa. Y cuando descubrís qué escondía, sentís que el juego te confió algo. ¿Cuál fue el secreto que más te sorprendió?"
+          model = TTS(language="ES", device="cpu")
+          speaker = model.hps.data.spk2id["ES"]
+          model.tts_to_file(text, speaker, "output/melotts_es.wav", speed=1.0)
+          PY
+
+      - name: Normalize and create comparison file
+        run: |
+          for f in output/*.wav; do
+            ffmpeg -y -i "$f" -ac 1 -ar 44100 -af loudnorm "output/normalized_$(basename "$f")" >/dev/null 2>&1
+          done
+          {
+            echo "OniBlends - comparación de voces TTS"
+            echo "Texto: guion del Short 001"
+            echo "Piper: es_MX-ald-medium (voz y licencia del modelo pendientes de verificación final)"
+            echo "MeloTTS: español ES (licencia MIT del repositorio; verificar términos de pesos)"
+            echo "Los archivos normalizados permiten comparar timbre, pronunciación, ritmo y naturalidad."
+          } > output/LEEME.txt
+
+      - name: Upload audio samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: oniblends-tts-comparison
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
