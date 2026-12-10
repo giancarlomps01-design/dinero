@@ -1,0 +1,35 @@
+{
+  "id": "short-002",
+  "title": "Título provisional",
+  "language": "es-419",
+  "format": {
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "target_duration_seconds": 30,
+  "scenes": [
+    {
+      "duration_seconds": 6,
+      "narration": "Texto de narración de esta escena.",
+      "visual_description": "Descripción concreta del plano o recurso visual.",
+      "visual_asset": null,
+      "asset_source": null,
+      "asset_license": "pending"
+    }
+  ],
+  "voice": {
+    "provider": "to_be_selected",
+    "voice_id": null,
+    "audio_file": null
+  },
+  "subtitles": {
+    "language": "es",
+    "file": null
+  },
+  "approval": {
+    "required": true,
+    "status": "draft"
+  }
+}
