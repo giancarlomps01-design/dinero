@@ -13,12 +13,31 @@ Biblioteca curada de recursos visuales y sonoros para Shorts. No es un volcado d
 
 Los binarios grandes no se guardan en GitHub. El repositorio conserva el inventario, la fuente y la licencia; los archivos se guardan en almacenamiento local organizado por categoría.
 
-## Fuentes iniciales
+## Política de selección para monetización
 
-- Pexels: https://www.pexels.com/ — fotos y videos con licencia Pexels; revisar restricciones y derechos de marcas/personas que aparezcan.
-- Pixabay: https://pixabay.com/ — fotos, videos, audio y efectos bajo Pixabay Content License; revisar restricciones y derechos de terceros.
-- Wikimedia Commons: https://commons.wikimedia.org/ — revisar la licencia individual de cada archivo y cumplir atribución/condiciones.
-- Recursos propios: grabaciones y capturas creadas por OniBlends. Para videojuegos, revisar las políticas del publisher y no asumir que gameplay o música del juego puede monetizarse libremente.
+La monetización se evalúa por publisher y por recurso. Una licencia de stock no concede derechos sobre personajes, música, logos o marcas que aparezcan en el recurso.
+
+### Minecraft — permitido con condiciones
+
+Las directrices oficiales permiten videos y streams de gameplay monetizados con anuncios si el contenido incorpora suficiente aporte original, se mantiene gratuito para ver y respeta las demás condiciones. No basta con poner un logo o overlays sobre gameplay ajeno. Para OniBlends, la narración original, análisis o explicación debe aportar valor real y estar ligada al material. Revisar las directrices antes de cada serie: https://www.minecraft.net/en-us/usage-guidelines
+
+### Halo / títulos Microsoft — permitido con condiciones
+
+Las Game Content Usage Rules permiten publicar contenido en YouTube/Twitch y participar en programas que generan ingresos por anuncios, dentro de sus reglas. No permiten usar los assets para promover un emprendimiento comercial fuera de esas excepciones. La música y los efectos del juego pueden tener derechos de terceros; la regla menciona específicamente Halo 3 como disponible para usos no lucrativos, por lo que NO se usará su soundtrack en contenido monetizado. Usar voz original/TTS y música con licencia independiente. https://www.xbox.com/en-us/developers/rules
+
+### Fortnite / Epic — permitido con condiciones estrictas
+
+La Fan Content Policy es para fan content personal/no comercial, con excepción expresa para monetizar videos web mediante anuncios si se cumplen todas las reglas. Exige no aparentar respaldo oficial y mostrar el descargo de responsabilidad indicado por Epic en conexión con el contenido. No usar logos como identidad de OniBlends ni vender contenido derivado. Revisar el texto vigente antes de producir: https://legal.epicgames.com/epicgames/fan-art-policy
+
+### GTA / Rockstar — no aprobado para la estrategia monetizada actual
+
+La política pública de Rockstar/Take-Two consultada describe su permiso general como no comercial y define no comercial como no ganar dinero con el metraje. No usar gameplay, trailers, cinemáticas, música ni assets de GTA en Shorts monetizados sin permiso escrito específico. Por eso GTA queda en estado `restricted` para esta biblioteca, aunque sea un tema popular. Consultar licencia individual: https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-rockstar-games-material
+
+## Fuentes de stock para elementos complementarios
+
+- Pexels: https://www.pexels.com/videos/ — licencia permite usos comerciales y modificaciones, sin atribución obligatoria. No implica derechos sobre marcas, logos, personas u obras de terceros que aparezcan. No redistribuir los archivos como stock. Licencia: https://www.pexels.com/license/
+- Pixabay: https://pixabay.com/videos/ — la licencia permite usar y adaptar contenido gratis, sin atribución obligatoria, sujeto a usos prohibidos y derechos de terceros. Licencia: https://pixabay.com/service/license-summary/
+- Wikimedia Commons: https://commons.wikimedia.org/ — revisar la licencia y atribución de cada archivo de forma individual.
 
 ## Protocolo obligatorio por recurso
 
