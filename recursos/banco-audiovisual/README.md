@@ -59,3 +59,28 @@ La política pública de Rockstar/Take-Two consultada describe su permiso genera
 ## Inventario
 
 Completar `asset-inventory-template.csv` por cada recurso. Un mismo archivo puede tener varias restricciones; anotarlas en `rights_notes`.
+
+
+## Primer lote curado — candidatos de stock (10/12/2026)
+
+Estos son recursos concretos localizados para b-roll y motion graphics. Están en `pending_review`: la licencia de la plataforma permite uso comercial en términos generales, pero antes de incorporarlos a un video final hay que revisar el archivo descargado por marcas, logos, personas, arte de terceros y guardar evidencia de la licencia. No son gameplay de los juegos.
+
+| Recurso | Uso propuesto | Ficha |
+|---|---|---|
+| Pexels: setup gaming neon, 17 s, 4K | apertura / b-roll | https://www.pexels.com/video/futuristic-gaming-setup-with-neon-lights-33074495/ |
+| Pexels: setup gaming RGB, 15 s, 4K | ambiente gaming | https://www.pexels.com/video/futuristic-gaming-setup-with-rgb-lighting-33356256/ |
+| Pexels: cubos neon futuristas, 10 s | transición / fondo | https://www.pexels.com/video/futuristic-abstract-neon-geometric-background-37034912/ |
+| Pexels: setup gaming vertical, 26 s, 9:16 | b-roll vertical | https://www.pexels.com/video/colorful-modern-gaming-setup-with-neon-lights-38908776/ |
+| Pexels: mouse y teclado neon, foto 6K | imagen de apoyo | https://www.pexels.com/photo/futuristic-gaming-mouse-on-neon-lit-desktop-28779690/ |
+| Pixabay: overlay glitch, 1080p | transición | https://pixabay.com/videos/background-overlay-glitchy-glitch-333837/ |
+| Pixabay: glitch vertical VHS, 1080x1920 | overlay | https://pixabay.com/videos/glitch-glitch-art-digital-glitch-303464/ |
+| Pixabay: distorsión digital 4K | transición | https://pixabay.com/videos/glitch-distortion-digital-effect-227377/ |
+
+## Estado de los universos de videojuegos
+
+- **Minecraft:** gameplay propio puede monetizarse con anuncios si se incorpora suficiente contenido original y se siguen las directrices oficiales. Fuente: https://www.minecraft.net/en-us/usage-guidelines
+- **Halo / Microsoft:** las reglas permiten participar en programas de anuncios de YouTube/Twitch para contenido elegible. No reutilizar soundtrack de Halo 3 en videos monetizados: la regla consultada lo limita a usos no lucrativos. Fuente: https://www.xbox.com/en-us/developers/rules
+- **Fortnite / Epic:** la política de fan content permite monetizar videos web con anuncios como excepción, sujeto a condiciones y descargo de responsabilidad. Fuente: https://legal.epicgames.com/epicgames/fan-art-policy
+- **GTA / Rockstar:** la política pública consultada describe el permiso general como no comercial. GTA queda restringido para videos monetizados sin permiso escrito específico. Fuente: https://support.rockstargames.com/articles/7bNaeoMFTV0iUDGhStTXvz/policy-on-posting-copyrighted-Rockstar-Games-material
+
+YouTube también advierte que la monetización de gameplay depende de los derechos comerciales que otorgue cada publisher y que el gameplay prolongado sin aporte editorial puede no monetizarse: https://support.google.com/youtube/answer/138161
