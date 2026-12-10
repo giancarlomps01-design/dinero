@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  compare-voices:
+  piper-and-melo:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,12 +29,29 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install piper-tts
 
-      - name: Generate Piper Spanish sample
+      - name: Generate Piper Spanish voice samples
         run: |
           mkdir -p output
-          curl -L --fail --retry 3 -o voice.onnx "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/ald/medium/es_MX-ald-medium.onnx"
-          curl -L --fail --retry 3 -o voice.onnx.json "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_MX/ald/medium/es_MX-ald-medium.onnx.json"
-          printf '%s' "Hay secretos en los videojuegos que no aparecen en el mapa. No te los marca una misión. Los encontrás porque algo no encaja: una puerta, un sonido, una pared demasiado sospechosa. Y cuando descubrís qué escondía, sentís que el juego te confió algo. ¿Cuál fue el secreto que más te sorprendió?" | piper --model voice.onnx --output_file output/piper_es_MX_ald.wav
+          TEXT='Hay secretos en los videojuegos que no aparecen en el mapa. No te los marca una misión. Los encontrás porque algo no encaja: una puerta, un sonido, una pared demasiado sospechosa. Y cuando descubrís qué escondía, sentís que el juego te confió algo. ¿Cuál fue el secreto que más te sorprendió?'
+
+          download_voice() {
+            local locale="$1"
+            local name="$2"
+            local quality="$3"
+            local prefix="${locale}-${name}-${quality}"
+            local base="https://huggingface.co/rhasspy/piper-voices/resolve/main/es/${locale}/${name}/${quality}/${prefix}"
+            curl -L --fail --retry 3 -o "${prefix}.onnx" "${base}.onnx"
+            curl -L --fail --retry 3 -o "${prefix}.onnx.json" "${base}.onnx.json"
+            curl -L --fail --retry 3 -o "${prefix}.MODEL_CARD" "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/${locale}/${name}/${quality}/MODEL_CARD"
+            printf '%s' "$TEXT" | piper --model "${prefix}.onnx" --output_file "output/piper_${prefix}.wav"
+          }
+
+          # Keep the original sample as a baseline.
+          download_voice "es_MX" "ald" "medium"
+          # High-quality Argentine Spanish voice; model card requires attribution/share-alike.
+          download_voice "es_AR" "daniela" "high"
+          # High-quality Mexican Spanish voice.
+          download_voice "es_MX" "claude" "high"
 
       - name: Install MeloTTS
         run: |
@@ -52,23 +69,99 @@ jobs:
           model.tts_to_file(text, speaker, "output/melotts_es.wav", speed=1.0)
           PY
 
-      - name: Normalize and create comparison file
+      - name: Normalize and document Piper/Melo samples
         run: |
           for f in output/*.wav; do
             ffmpeg -y -i "$f" -ac 1 -ar 44100 -af loudnorm "output/normalized_$(basename "$f")" >/dev/null 2>&1
           done
           {
-            echo "OniBlends - comparación de voces TTS"
+            echo "OniBlends - comparación TTS"
             echo "Texto: guion del Short 001"
-            echo "Piper: es_MX-ald-medium (voz y licencia del modelo pendientes de verificación final)"
-            echo "MeloTTS: español ES (licencia MIT del repositorio; verificar términos de pesos)"
-            echo "Los archivos normalizados permiten comparar timbre, pronunciación, ritmo y naturalidad."
+            echo "Piper Ald: es_MX-ald-medium; muestra de referencia."
+            echo "Piper Daniela: es_AR-daniela-high; dataset CC BY-SA 4.0, requiere atribución y compartir derivados bajo la misma licencia."
+            echo "Piper Claude: es_MX-claude-high; revisar MODEL_CARD adjunta antes de uso comercial."
+            echo "MeloTTS: español ES; revisar términos de los pesos/modelo antes de uso comercial."
+            echo "Los WAV originales y normalizados están incluidos."
           } > output/LEEME.txt
+          cp *.MODEL_CARD output/ 2>/dev/null || true
 
-      - name: Upload audio samples
+      - name: Upload Piper/Melo samples
         uses: actions/upload-artifact@v4
         with:
-          name: oniblends-tts-comparison
+          name: oniblends-tts-piper-melo
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
+
+  qwen3-experimental:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU PyTorch and Qwen3-TTS
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts soundfile
+
+      - name: Generate Qwen3-TTS Spanish samples
+        env:
+          HF_HUB_DISABLE_TELEMETRY: "1"
+          HF_HUB_ENABLE_HF_TRANSFER: "0"
+        run: |
+          mkdir -p output
+          python - <<'PY'
+          import os
+          import torch
+          import soundfile as sf
+          from qwen_tts import Qwen3TTSModel
+
+          text = "Hay secretos en los videojuegos que no aparecen en el mapa. No te los marca una misión. Los encontrás porque algo no encaja: una puerta, un sonido, una pared demasiado sospechosa. Y cuando descubrís qué escondía, sentís que el juego te confió algo. ¿Cuál fue el secreto que más te sorprendió?"
+
+          model = Qwen3TTSModel.from_pretrained(
+              "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+              device_map="cpu",
+              dtype=torch.float32,
+          )
+          supported = model.get_supported_speakers()
+          print("Supported speakers:", supported)
+
+          for speaker in ("Ryan", "Aiden"):
+              if speaker not in supported:
+                  print(f"Skipping unavailable speaker: {speaker}")
+                  continue
+              wavs, sr = model.generate_custom_voice(
+                  text=text,
+                  language="Spanish",
+                  speaker=speaker,
+              )
+              sf.write(f"output/qwen3_{speaker.lower()}_spanish.wav", wavs[0], sr)
+          PY
+
+      - name: Normalize Qwen3 samples
+        run: |
+          for f in output/*.wav; do
+            ffmpeg -y -i "$f" -ac 1 -ar 44100 -af loudnorm "output/normalized_$(basename "$f")" >/dev/null 2>&1
+          done
+          {
+            echo "OniBlends - Qwen3-TTS experimental samples"
+            echo "Model: Qwen3-TTS-12Hz-0.6B-CustomVoice"
+            echo "Speakers: Ryan and Aiden, synthesized in Spanish."
+            echo "Model/repository license: Apache 2.0. Check the model card and dependencies before commercial production."
+            echo "CPU generation is experimental; this workflow may exceed GitHub-hosted runner memory or time limits."
+          } > output/LEEME.txt
+
+      - name: Upload Qwen3 samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: oniblends-tts-qwen3-experimental
           path: output/
           if-no-files-found: error
           retention-days: 7
