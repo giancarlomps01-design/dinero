@@ -39,3 +39,7 @@ Copiar los valores en `analitica/short-performance-template.csv`, una fila por v
 ## Importante
 
 El dato histórico del canal (18 suscriptores, 1.333 visualizaciones totales y 1 video) está separado en `channel-baseline.csv`. Es una referencia anterior sin fecha de captura confirmada y no debe presentarse como resultado del Short 001.
+
+
+## Aclaración de la captura recibida
+La captura enviada corresponde a otro video: **«El secreto de Halo 3 que tardó 7 a…»**, duración 0:34. No coincide con el Short 001 descrito arriba («Los secretos que el juego no te cuenta 👀», archivo de 22,74 s). Por eso sus métricas se registraron por separado con el identificador `halo3-secreto`; no se atribuyeron al Short 001.
