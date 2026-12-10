@@ -1,0 +1,22 @@
+{
+  "project": "OniBlends",
+  "language": "es-419",
+  "format": {
+    "type": "short_video",
+    "aspect_ratio": "9:16",
+    "width": 1080,
+    "height": 1920,
+    "video_codec": "h264",
+    "audio_codec": "aac"
+  },
+  "publishing": {
+    "automatic_publish": false,
+    "human_approval_required": true
+  },
+  "constraints": {
+    "monthly_budget_usd": 0,
+    "faceless": true,
+    "personal_microphone": false,
+    "personal_camera": false
+  }
+}
