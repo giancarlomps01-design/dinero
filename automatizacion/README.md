@@ -42,6 +42,23 @@ Workflow: `.github/workflows/elevenlabs-voice.yml`
 
 La integración queda preparada, pero no se ejecuta por sí sola. La clave API y la generación requieren una acción manual del usuario.
 
+## Módulo disponible: resumen de analítica de Shorts
+
+Script: `automatizacion/analyze_shorts.py`
+
+- Lee el CSV `analitica/short-performance-template.csv`.
+- Resume medianas y promedios de las métricas registradas para YouTube.
+- Permite elegir una ventana por antigüedad del Short (por defecto, 7 días).
+- No requiere librerías externas, credenciales ni conexión a cuentas.
+
+Ejemplo:
+
+```bash
+python automatizacion/analyze_shorts.py --csv analitica/short-performance-template.csv --days 7
+```
+
+Los datos se copian manualmente desde YouTube Studio. El script no extrae estadísticas automáticamente. Con menos de cinco registros avisa que la muestra es pequeña.
+
 ## Próximas prioridades
 
 1. montar visuales con FFmpeg;
