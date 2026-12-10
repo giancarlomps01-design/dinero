@@ -1,0 +1,112 @@
+name: OniBlends - ElevenLabs TTS
+
+on:
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: "Voz para esta generación (cada ejecución consume créditos)"
+        required: true
+        type: choice
+        options:
+          - camilo
+          - david
+        default: camilo
+      text:
+        description: "Texto que se convertirá en voz"
+        required: true
+        type: string
+        default: "Hay secretos en los videojuegos que no aparecen en el mapa. No te los marca una misión. Los encontrás porque algo no encaja: una puerta, un sonido, una pared demasiado sospechosa. Y cuando descubrís qué escondía, sentís que el juego te confió algo. ¿Cuál fue el secreto que más te sorprendió?"
+
+permissions:
+  contents: read
+
+jobs:
+  generate-voice:
+    name: Generate approved voiceover
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Select voice
+        id: voice
+        shell: bash
+        env:
+          SELECTED_VOICE: ${{ inputs.voice }}
+        run: |
+          case "$SELECTED_VOICE" in
+            camilo)
+              echo "voice_id=VDgmHvDX3FGlfm5y206M" >> "$GITHUB_OUTPUT"
+              echo "voice_name=Camilo" >> "$GITHUB_OUTPUT"
+              ;;
+            david)
+              echo "voice_id=dmhH2prAmoohn8gIhBca" >> "$GITHUB_OUTPUT"
+              echo "voice_name=David" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Unsupported voice selection" >&2
+              exit 1
+              ;;
+          esac
+
+      - name: Validate and prepare request
+        shell: bash
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          TEXT: ${{ inputs.text }}
+        run: |
+          if [ -z "$ELEVENLABS_API_KEY" ]; then
+            echo "::error::Missing ELEVENLABS_API_KEY repository secret."
+            exit 1
+          fi
+          if [ -z "$TEXT" ]; then
+            echo "::error::The text input cannot be empty."
+            exit 1
+          fi
+          mkdir -p output
+          printf '%s' "$TEXT" > output/guion.txt
+
+      - name: Generate MP3 with ElevenLabs
+        shell: bash
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          VOICE_ID: ${{ steps.voice.outputs.voice_id }}
+          TEXT: ${{ inputs.text }}
+        run: |
+          jq -n --arg text "$TEXT" --arg model_id "eleven_multilingual_v2" \
+            '{text: $text, model_id: $model_id}' > request.json
+
+          # Intentionally no automatic retry: a repeated POST could charge credits twice.
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            "https://api.elevenlabs.io/v1/text-to-speech/$VOICE_ID?output_format=mp3_44100_128" \
+            --header "xi-api-key: $ELEVENLABS_API_KEY" \
+            --header "Content-Type: application/json" \
+            --data-binary @request.json \
+            --output output/voz.mp3
+
+          test -s output/voz.mp3
+          rm -f request.json
+
+      - name: Save generation details
+        shell: bash
+        env:
+          VOICE_NAME: ${{ steps.voice.outputs.voice_name }}
+          VOICE_ID: ${{ steps.voice.outputs.voice_id }}
+          MODEL_ID: eleven_multilingual_v2
+        run: |
+          {
+            echo "Proyecto: OniBlends"
+            echo "Voz: $VOICE_NAME"
+            echo "Voice ID: $VOICE_ID"
+            echo "Modelo: $MODEL_ID"
+            echo "Formato: MP3 44.1 kHz / 128 kbps"
+            echo "Proveedor: ElevenLabs API"
+            echo "La generación fue iniciada manualmente desde GitHub Actions."
+          } > output/LEEME.txt
+
+      - name: Upload voiceover artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oniblends-elevenlabs-${{ inputs.voice }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
